@@ -1,4 +1,5 @@
 """Compare selected Ensembl IDs after changing only the count floor."""
+import argparse
 import csv
 import json
 from pathlib import Path
@@ -26,4 +27,6 @@ def compare(out):
 
 
 if __name__ == "__main__":
-    compare(Path("build"))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", nargs="?", type=Path, default=Path("build"))
+    compare(parser.parse_args().root)

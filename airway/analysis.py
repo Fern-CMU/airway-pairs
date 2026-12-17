@@ -25,6 +25,10 @@ class Analysis:
     def donors(self):
         return [s.donor for s in self.samples[::2]]
 
+    def plot_values(self):
+        """Keep only the unrounded values used to draw the two examples."""
+        return {EXAMPLES[r.gene]: [*r.effects, r.mean] for r in self.rows if r.gene in EXAMPLES}
+
 
 def analyze(directory: Path, settings=None):
     """Make the core screen and rerun it with one assumption changed at a time."""

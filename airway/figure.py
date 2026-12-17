@@ -1,16 +1,20 @@
 """Generate the README graphic without third-party packages."""
 from html import escape
 
-from .analysis import Analysis, EXAMPLES
+from .analysis import Analysis
 
 
 def example_figure(a: Analysis):
     """Show both examples on the same log2 scale, with geometric means."""
+    return render_figure(a.donors, a.settings, a.plot_values())
+
+
+def render_figure(donors, settings, examples):
+    """Render from a small plot input, independent of the full count matrix."""
     ink, muted, teal, rust = "#162f40", "#4a6171", "#006b65", "#ae441e"
-    examples = {EXAMPLES[r.gene]: r for r in a.rows if r.gene in EXAMPLES}
-    threshold = a.settings.log2fc_threshold
-    offset = a.settings.pseudocount
-    missing = [name for name in EXAMPLES.values() if name not in examples]
+    threshold = settings.log2fc_threshold
+    offset = settings.pseudocount
+    missing = [name for name in ("CRISPLD2", "GLI1") if name not in examples]
     description = ("CRISPLD2 rose in all donors. GLI1 fell in three and rose slightly in N61311."
                    if not missing and offset == 0.5 else
                    "Treated/control ratios for retained examples by donor.")
@@ -63,7 +67,7 @@ def example_figure(a: Analysis):
     if threshold not in (1, 2, 3) and threshold * 112 <= 411:
         for x in (position(-threshold), position(threshold)):
             line(x, 182, x, 504, muted, "5 5")
-    for i, donor in enumerate(a.donors + ["Geo. mean"]):
+    for i, donor in enumerate(donors + ["Geo. mean"]):
         y = 215 + 60 * i + (18 if i == 4 else 0)
         text(36, y + 6, donor, 20, ink, 700 if i == 4 else 400)
         if i == 4:
@@ -71,7 +75,7 @@ def example_figure(a: Analysis):
         else:
             line(179, y, 1044, y)
         for name, row in examples.items():
-            effect = (*row.effects, row.mean)[i]
+            effect = row[i]
             x = position(effect)
             marker(x, y, name)
             left = effect < 0
