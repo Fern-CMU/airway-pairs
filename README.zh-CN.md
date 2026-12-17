@@ -1,5 +1,7 @@
 # Airway Pairs · 气道平滑肌细胞的配对 RNA 测序分析
 
+[![复现气道细胞分析](https://github.com/Fern-CMU/airway-pairs/actions/workflows/reproduce.yml/badge.svg?branch=main)](https://github.com/Fern-CMU/airway-pairs/actions/workflows/reproduce.yml)
+
 [English](README.md) · [数据来源](data/README.md) · [结果汇总](results/summary.json)
 
 **平均表达量升至至少两倍或降至一半及以下，能代表每名供体的反应吗？**
@@ -66,7 +68,7 @@ make advanced PYTHON=.venv/bin/python
 
 ### 新增分析的复现记录
 
-在 Linux x86-64 上全新克隆项目，用 Python 3.12.16 和经哈希校验的锁定依赖复跑，15 个新增文件逐字节一致。不做修改再次运行时没有任务需要重算。删除火山图后只重新绘图，全部数值结果保持不变。更改 GSEA 随机种子的预演仅调度富集分析、绘图及汇总目标。Apple Silicon 仅做了依赖解析预演，远程 CI 尚未运行。
+在 Linux x86-64 上全新克隆项目，用 Python 3.12.16 和经哈希校验的锁定依赖复跑，15 个新增文件逐字节一致。不做修改再次运行时没有任务需要重算。删除火山图后只重新绘图，全部数值结果保持不变。更改 GSEA 随机种子的预演仅调度富集分析、绘图及汇总目标。Apple Silicon 仅做了依赖解析预演。[首次 GitHub Actions 运行](https://github.com/Fern-CMU/airway-pairs/actions/runs/49982311401)在 Ubuntu 上复现了 695 个重叠候选基因和 43 个富集基因集。
 
 ## 离线复现描述性筛选
 
@@ -142,7 +144,7 @@ python scripts/check_workflow.py --runner snakemake
 
 校验清单覆盖每套配置的 5 个文件及一张对照表。两份全精度绘图数据和压缩矩阵属于中间文件。
 macOS 与 Linux 的默认绘图输入最大差异小于 5 × 10⁻¹⁶，矩阵解压后完全一致。
-Apple Silicon 进行了依赖解析预演，完整 Snakemake 运行在 Linux 上验证。[云端 CI](.github/workflows/reproduce.yml) 尚未执行。
+Apple Silicon 进行了依赖解析预演，完整 Snakemake 运行在 Linux 上验证。[5 项云端 CI 任务](https://github.com/Fern-CMU/airway-pairs/actions/runs/49982311401)全部通过，包括 Make 和 Snakemake 的集成测试。
 
 ## 一次只改一个参数
 

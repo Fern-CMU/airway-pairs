@@ -1,5 +1,7 @@
 # Airway Pairs
 
+[![Reproduce airway analysis](https://github.com/Fern-CMU/airway-pairs/actions/workflows/reproduce.yml/badge.svg?branch=main)](https://github.com/Fern-CMU/airway-pairs/actions/workflows/reproduce.yml)
+
 **Does a twofold average change in RNA expression hold up across donors?**
 
 In four donor-matched human airway smooth muscle cell lines, **716 of 1,049
@@ -131,7 +133,8 @@ regenerated all 15 advanced files byte for byte. An unchanged run scheduled
 no jobs. Removing the volcano plot rebuilt the figures and left all
 numerical results untouched. A dry run with a different GSEA seed scheduled
 only enrichment and plotting, plus the aggregate target. On Apple Silicon
-only package resolution was checked. The CI job has yet to run remotely.
+only package resolution was checked. The [first GitHub Actions run](https://github.com/Fern-CMU/airway-pairs/actions/runs/49982311401)
+reproduced the 695 overlapping genes and 43 enriched gene sets on Ubuntu.
 
 ## Reproduce the descriptive screen offline
 
@@ -237,7 +240,8 @@ full-precision plot inputs and compressed matrix are intermediate files. Between
 macOS and Linux, the largest difference in the default plot inputs was below
 5 × 10⁻¹⁶ and the decompressed matrices were identical. Apple Silicon package
 resolution was checked separately by dry run. The full Snakemake test ran on
-Linux. [Hosted CI](.github/workflows/reproduce.yml) has not been run.
+Linux. All five [CI jobs](https://github.com/Fern-CMU/airway-pairs/actions/runs/49982311401) passed,
+including the Make and Snakemake integration checks.
 
 ## Change one setting and compare gene IDs
 
