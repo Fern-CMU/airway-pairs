@@ -75,6 +75,13 @@ def check_model(de, factors, settings, info):
     hits = de.padj < settings["alpha"]
     large = hits & (de.log2FoldChange.abs() >= settings["min_abs_log2fc"])
     check(de.significant.eq(hits).all() and de.large_significant.eq(large).all(), "Bad DE flags")
+    screen_pass = de.screen_both.eq(1)
+    check(info["screen_both"] == screen_pass.sum(), "Wrong original screen size")
+    for field, mask in [("significant", hits), ("large_significant", large),
+                        ("overlap", large & screen_pass)]:
+        changes = de.log2FoldChange[mask]
+        check(info[field] == {"up": changes.gt(0).sum(), "down": changes.lt(0).sum(),
+                              "total": len(changes)}, f"Wrong directional counts in {field}")
     diagnostics = info["diagnostic_counts"]
     check(de[["lfc_converged", "map_grid_fallback"]].isin([0, 1]).all().all()
           and de.lfc_converged.sum() == diagnostics["_LFC_converged"]
@@ -105,6 +112,13 @@ def check_gsea(rank, symbols, settings):
     check(gsea[["pval", "fdr", "fwer"]].apply(lambda s: s.between(0, 1)).all().all()
           and np.isfinite(gsea.NES).all() and (gsea.ES * gsea.NES > 0).all()
           and gsea.significant.eq(gsea.fdr < settings["fdr"]).all(), "Bad GSEA scores or flags")
+    passing = gsea.loc[gsea.significant.eq(1), "NES"]
+    check(info["positive"] == passing.gt(0).sum() and info["negative"] == passing.lt(0).sum(),
+          "Wrong direction counts in enrichment summary")
+    curves = table(OUT / "curves.tsv", "gene")
+    check(curves.index.equals(rank.index) and np.array_equal(curves["rank"], np.arange(1, len(rank) + 1)),
+          "Wrong gene order in enrichment curves")
+    extremes = {gsea.NES.idxmin(), gsea.NES.idxmax()}
     eligible = set()
     for line in (ROOT / "references/pathways/pathways.gmt").read_text().splitlines():
         label, url, *members = line.split("\t")
@@ -116,6 +130,11 @@ def check_gsea(rank, symbols, settings):
             row = gsea.loc[key]
             check((row["name"], row.url, row["size"], row.overlap) == (name, url, len(members), len(pos)),
                   f"Incorrect pathway metadata for {key}")
+            if key in extremes:
+                hit = rank.index.isin(members)
+                assert_allclose(curves[key + "_hit"], hit)
+                increments = np.where(hit, rank.abs() / rank[hit].abs().sum(), -1 / (~hit).sum())
+                assert_allclose(curves[key], np.cumsum(increments), atol=1e-10, err_msg=key)
             score, edge = enrichment(rank, pos)
             assert_allclose(row.ES, score, err_msg=key)
             check(row.leading_edge_ids == ";".join(edge)
