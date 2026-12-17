@@ -59,3 +59,8 @@ CORES ?= 2
 reproduce:
 	"$(PYTHON)" -m snakemake --cores "$(CORES)"
 	"$(PYTHON)" scripts/verify_outputs.py
+
+.PHONY: advanced
+advanced:
+	"$(PYTHON)" -m snakemake --cores "$(CORES)" advanced
+	"$(PYTHON)" scripts/validate_advanced.py

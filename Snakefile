@@ -64,3 +64,6 @@ rule compare:
         ROOT + "/comparison.tsv"
     shell:
         "{PYTHON:q} scripts/compare_profiles.py {ROOT:q}"
+
+
+include: "workflow/advanced.smk"

@@ -36,3 +36,19 @@ jobs:
           python -m pip check
       - name: Check outputs and selective reruns
         run: python scripts/check_workflow.py --runner ${{ matrix.runner }}
+  advanced:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install numerical packages with verified hashes
+        run: |
+          python -m pip install --require-hashes -r requirements-analysis-py312.lock
+          python -m pip check
+      - name: Fit the paired model and independently verify the results
+        run: make advanced PYTHON=python
