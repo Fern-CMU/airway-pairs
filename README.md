@@ -22,9 +22,120 @@ stayed below 0.5×, yet donor N61311 had a ratio of **1.18×**. GLI1 was selecte
 after screening to illustrate this pattern. Six genes passed the omission
 check despite a reversal.
 
-## Reproduce offline
+## A paired model revisits the 716 candidates
 
-Run from the repository root with Python 3.9 or later. The analysis uses only
+Of the original 716 genes, **695 (97.1%)** also had an adjusted P below 0.05
+and an estimated change of at least twofold in the paired model. The other
+21 missed the adjusted P cutoff. Another 241 genes met both model cutoffs
+without passing the original screen. This compares two methods on the same
+eight libraries. Independent replication would need new donors.
+
+![Paired PCA, volcano plot and ranked pathway enrichment](results/overview.png)
+
+| Analysis | Reading the results |
+|---|---|
+| PCA | PC1 explains 42.9% of the variance and PC2 explains 25.4%. Each donor shifts in the same direction along PC1. |
+| PyDESeq2 | Among 15,994 tests, 3,863 pass the Benjamini–Hochberg cutoff. Of these, 2,090 estimates are positive and 1,773 are negative. |
+| Volcano plot | Color marks 936 genes that also have an absolute log₂ fold change of at least 1. Of these, 485 increase and 451 decrease. |
+| Preranked GSEA | Of 574 eligible WikiPathways sets, 43 have FDR q < 0.05. Of these, 34 concentrate near the high end of the ranking and 9 near the low end. |
+
+**Two genes link the analyses.** The model estimates a 6.17-fold rise in
+CRISPLD2 (adjusted P = 1.43 × 10⁻⁶⁰). GLI1 has an estimated ratio of 0.37
+(adjusted P = 0.0510). Its large average decrease coexists with a reversal
+in one donor and uncertainty around the model estimate.
+
+**One pathway illustrates the ranking.** [WP5095](https://www.wikipathways.org/instance/WP5095)
+groups proinflammatory and profibrotic mediators. Its 28 represented genes
+tend toward the lower end (NES −2.10, q = 0.00246). CXCL12, TSLP and LIF
+are among 14 genes contributing to the leading edge. Pathways share genes.
+For instance, the positive score for “Caffeine in myocytes” draws on actin
+and tropomyosin genes. Only dexamethasone and untreated samples enter this
+comparison. A pathway label alone cannot establish exposure or mechanism.
+
+### Run all four analyses
+
+Use a new project environment with Python 3.12. The advanced lock includes
+Snakemake 9.27.2. Installing dependencies needs package access once. The
+analysis then reads the packaged counts, annotations and pathways offline.
+
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install --require-hashes -r requirements-analysis-py312.lock
+.venv/bin/python -m pip check
+make advanced PYTHON=.venv/bin/python
+```
+
+With the environment active, the equivalent commands without Make are
+`python -m snakemake --cores 2 advanced` and `python scripts/validate_advanced.py`.
+The baseline `make verify` and `make reproduce` commands remain separate.
+
+```mermaid
+flowchart TD
+    A["Expression filter"] --> B["Blind VST and PCA"]
+    A --> C["Raw counts and donor-blocked model"]
+    C --> D["Rank all valid Wald statistics"]
+    D --> E["WikiPathways GSEA"]
+    B --> F["Figures and validation"]
+    C --> F
+    E --> F
+```
+
+[Stage definitions](workflow/advanced.smk) and [settings](config/advanced.json)
+control the analysis. Results go to `build/advanced/`.
+
+| Output | Contents |
+|---|---|
+| `pca_scores.tsv`, `pca_loadings.tsv`, `pca.json` | Sample coordinates, gene weights and explained variance |
+| `design.tsv`, `differential.tsv`, `model.json` | Design matrix, size factors, gene tests, flags and overlap counts |
+| `rank.tsv`, `gsea.tsv`, `curves.tsv`, `gsea.json` | Ordered statistics, every tested pathway, leading-edge genes, running sums and totals |
+| `overview.png`, `pca.png`, `volcano.png`, `pathways.png`, `curves.png` | Summary and four standalone figures |
+
+To inspect the 21 discrepant genes, select `screen_both = 1` and
+`large_significant = 0` in `differential.tsv`. To find the 241 additional
+genes, reverse both flags. Ensembl IDs are the join keys throughout.
+[HGNC](references/genes/) supplies 14,867 unique labels among tested genes.
+
+### Methods and uncertainty
+
+- **PCA.** Use the default expression filter before any effect selection.
+  Fit a blind variance-stabilizing transformation with an intercept-only
+  design. Center the 500 most variable genes and compute the singular value
+  decomposition without rescaling each gene. Component signs are arbitrary.
+- **Differential expression.** [PyDESeq2](https://doi.org/10.1093/bioinformatics/btad547)
+  re-estimates size factors on the retained raw counts. The negative binomial
+  model `~ donor + condition` compares dexamethasone with untreated cells.
+  Two-sided Wald tests assess zero change. Apply BH across all valid tests
+  with independent filtering disabled. Apply the twofold cutoff separately
+  to unshrunk estimates. The screen's pseudocount is absent from the model.
+- **Model diagnostics.** Eight samples and five coefficients leave three
+  residual degrees of freedom. PyDESeq2 warns that the dispersion prior can
+  be imprecise. Four genes used the dispersion grid fallback (MMP2, PEA15,
+  HEG1 and GAS6). None met both model cutoffs. All fold-change fits converged.
+- **Enrichment.** [GSEApy](https://doi.org/10.1093/bioinformatics/btac757)
+  orders all 15,994 valid Wald statistics from high to low. Ensembl ID breaks
+  ties (six repeated scores beyond the first). Use [991 human gene sets](references/pathways/),
+  15–500 ranked members inclusive, weight 1, 2,000 gene-set permutations,
+  one thread and seed 42. The empirical GSEA FDR differs from gene-level BH.
+  A zero nominal permutation estimate means no observed exceedances at this
+  resolution. Gene-set permutations do not resample donors.
+- **Verification.** The [independent checks](scripts/validate_advanced.py)
+  verify pairing, PCA geometry, normalized means, Wald tests, BH correction,
+  the full ranking, eligible sets, weighted enrichment scores, leading edges,
+  curve coordinates and reported totals. Numerical libraries can differ
+  across systems. Compare estimates with tolerance when changing platforms.
+
+### Replay checks for the advanced target
+
+A fresh Linux x86-64 clone with Python 3.12.16 and the hash-locked packages
+regenerated all 15 advanced files byte for byte. An unchanged run scheduled
+no jobs. Removing the volcano plot rebuilt the figures and left all
+numerical results untouched. A dry run with a different GSEA seed scheduled
+only enrichment and plotting, plus the aggregate target. On Apple Silicon
+only package resolution was checked. The CI job has yet to run remotely.
+
+## Reproduce the descriptive screen offline
+
+Run from the repository root with Python 3.9 or later. The descriptive screen uses only
 the standard library and the included data. With Make installed, run
 
 ```sh
@@ -218,11 +329,10 @@ The set of genes depends on the expression floor, particularly near zero.
 
 ## Limits and attribution
 
-Four donors support a descriptive comparison. This screen estimates no
-p-values, false discovery rates or treatment benefits. The overlapping
-three-donor means are sensitivity checks. Broader conclusions would require
-additional independent donors and an inferential model appropriate for paired
-counts. The workflow starts from gene counts, so it does not assess read quality.
+The original screen describes agreement across four donors. The overlapping
+three-donor means are sensitivity checks. The paired model and enrichment
+estimates remain exploratory. This cell culture experiment cannot establish
+clinical benefit. The workflow starts from gene counts and cannot assess read quality.
 
 Data from Himes et al. (2014), [PLoS ONE 9, e99625](https://doi.org/10.1371/journal.pone.0099625),
 via Michael Love's [Bioconductor airway](https://doi.org/10.18129/B9.bioc.airway).
