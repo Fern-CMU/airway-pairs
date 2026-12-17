@@ -1,0 +1,8 @@
+{
+  "min_count": 20,
+  "min_samples": 4,
+  "log2fc_threshold": 1.0,
+  "pseudocount": 0.5,
+  "count_grid": [5, 10, 20],
+  "pseudocount_grid": [0.5, 1.0]
+}
