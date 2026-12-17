@@ -46,6 +46,8 @@ def check(root, runner):
         identical(out / "comparison.tsv", build / "comparison.tsv")
 
     before = run()
+    subprocess.run([sys.executable, ROOT / "scripts/verify_outputs.py",
+                    "--directory", out], cwd=root, check=True)
     compare_reference()
     print("Matched 11 reference files.", flush=True)
     if run() != before:

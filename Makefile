@@ -52,3 +52,10 @@ $(WF)/%/donors.svg: $(WF)/%/config.json $(WF)/%/plot.json airway/figure.py airwa
 $(WF)/comparison.tsv: $(WF)/default/effects.tsv $(WF)/strict/effects.tsv \
                        $(WF)/default/config.json $(WF)/strict/config.json scripts/compare_profiles.py
 	"$(PYTHON)" scripts/compare_profiles.py "$(WF)"
+
+# Reproduce the two checked-in profiles. This command never installs packages.
+CORES ?= 2
+.PHONY: reproduce
+reproduce:
+	"$(PYTHON)" -m snakemake --cores "$(CORES)"
+	"$(PYTHON)" scripts/verify_outputs.py
