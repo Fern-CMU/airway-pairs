@@ -44,6 +44,35 @@ reference totals and a byte-for-byte comparison with the three files in
 runs the same checks on Python 3.11 and 3.13. R is only used to reconstruct
 the original input tables if desired. See the [export instructions](data/README.md).
 
+## Change one setting and compare gene IDs
+
+Run `make compare` to analyze [the default profile](config/config.json) and
+[the stricter profile](config/strict.json) in separate folders. Only
+`min_count` changes, from 10 to 20. The stricter filter retains 612 of the
+716 original hits (85.5%). The 104 missing genes fail the stricter
+expression filter. Read `build/comparison.tsv` for individual Ensembl IDs.
+
+| Setting | Meaning |
+|---|---|
+| min_count | Minimum normalized count in each qualifying library |
+| min_samples | Number of qualifying libraries required, from 1 to 8 |
+| log2fc_threshold | Absolute mean log2 ratio cutoff, also applied to each omission |
+| pseudocount | Positive offset added after normalization |
+| count_grid, pseudocount_grid | Values for one-at-a-time sensitivity checks, with duplicates removed |
+
+For a custom run, copy the JSON, edit the values, and pass the new path
+to `--config`. Use a separate output folder for each run. Every folder
+includes a reusable `config.json` snapshot. For example, reproduce the
+strict run from the saved settings with
+
+```sh
+python3 -m airway --config build/strict/config.json --out build/replay
+```
+
+These settings are specific to the eight libraries in this dataset.
+The saved reference files and figures below describe the default profile.
+Keep the two checked-in profiles intact for `make verify`.
+
 ## What changes when the criterion changes?
 
 | Criterion | Higher | Lower | Total |

@@ -24,6 +24,24 @@ python3 -m unittest discover -s tests -v
 python3 -m airway --out build
 ```
 
+## 一次只改一个参数
+
+在仓库根目录执行 `make compare`，分别运行[默认配置](config/config.json)与[严格配置](config/strict.json)。
+两者只改动 `min_count`，从 10 提高到 20。默认结果在 `build/default/`，严格结果在 `build/strict/`。
+查看 `build/comparison.tsv` 可以逐个核对 716 个基因，612 个保留（85.5%），104 个未通过更严格的表达量过滤。
+
+- `min_count` 为单个样本的归一化计数门槛，`min_samples` 指达到门槛的最少样本数（1 至 8）。
+- `log2fc_threshold` 为平均和逐一剔除后所用的 log2 绝对变化阈值。设为 1 对应升至两倍或降至一半。
+- `pseudocount` 是归一化后加入的正数，避免除以零或对零取对数。
+- `count_grid` 和 `pseudocount_grid` 分别指定敏感性分析试用的计数门槛和伪计数。每次仅改变一项，重复组合自动合并。
+
+如需自行实验，请复制配置文件，修改副本后使用 `--config` 指定路径，保留原文件供验证。
+每次运行都会在输出目录保存实际配置。例如，先运行 `make compare`，再用保存的严格配置复跑。
+
+```sh
+python3 -m airway --config build/strict/config.json --out build/replay
+```
+
 ## 方法与结果
 
 1. 从 [GSE52778](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE52778) 选取 4 对样本，每对包含未处理和单独使用地塞米松处理的样本（1 μM，18 小时）。校验文件哈希并按供体编号配对。

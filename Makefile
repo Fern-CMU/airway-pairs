@@ -14,3 +14,9 @@ verify: test analyze
 		cmp results/$$f build/$$f || exit 1; \
 	done
 	@echo "Verified the analysis against the saved results."
+
+.PHONY: compare
+compare:
+	$(PYTHON) -m airway --config config/config.json --out build/default
+	$(PYTHON) -m airway --config config/strict.json --out build/strict
+	$(PYTHON) scripts/compare_profiles.py
