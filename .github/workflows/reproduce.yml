@@ -29,8 +29,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install the pinned workflow runner
+      - name: Install the locked workflow environment
         if: matrix.runner == 'snakemake'
-        run: python -m pip install -r requirements-workflow.txt
+        run: |
+          python -m pip install --require-hashes -r requirements-workflow-py312.lock
+          python -m pip check
       - name: Check outputs and selective reruns
         run: python scripts/check_workflow.py --runner ${{ matrix.runner }}
