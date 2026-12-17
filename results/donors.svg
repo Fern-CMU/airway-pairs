@@ -48,7 +48,7 @@
 <circle cx="934.58" cy="395" r="8" fill="#006b65"/>
 <text x="950.58" y="401" font-size="18" fill="#006b65" font-weight="700" text-anchor="start">8.44×</text>
 <path d="M617.31,385l10,10 -10,10 -10,-10Z" fill="#ae441e"/>
-<text x="601.31" y="401" font-size="18" fill="#ae441e" font-weight="700" text-anchor="end">1.18×</text>
+<text x="633.31" y="401" font-size="18" fill="#ae441e" font-weight="700" text-anchor="start">1.18×</text>
 <text x="36" y="479" font-size="20" fill="#162f40" font-weight="700" text-anchor="start">Geo. mean</text>
 <path d="M36,430 L1044,430" stroke="#4a6171" stroke-dasharray="none"/>
 <circle cx="884.26" cy="473" r="8" fill="#006b65"/>

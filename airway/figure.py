@@ -58,9 +58,9 @@ def example_figure(a: Analysis):
             effect = (*row.effects, row.mean)[i]
             x = position(effect)
             marker(x, y, name)
-            left = name == "GLI1"
+            left = effect < 0
             text(x - 16 if left else x + 16, y + 6, f"{2**effect:.2f}×",
-                 18, rust if left else teal, 700, "end" if left else "start")
+                 18, rust if name == "GLI1" else teal, 700, "end" if left else "start")
     text(36, 549, "The shaded band spans 0.5× to 2×. Dashed lines mark the twofold cutoffs.", 18, muted)
     text(36, 577, "Ratios use normalized counts plus 0.5. Equal horizontal steps represent a doubling.", 17, muted)
     return "\n".join(parts + ["</g>", "</svg>", ""])
