@@ -8,12 +8,17 @@ def example_figure(a: Analysis):
     """Show both examples on the same log2 scale, with geometric means."""
     ink, muted, teal, rust = "#162f40", "#4a6171", "#006b65", "#ae441e"
     examples = {EXAMPLES[r.gene]: r for r in a.rows if r.gene in EXAMPLES}
+    threshold = a.settings.log2fc_threshold
+    offset = a.settings.pseudocount
+    missing = [name for name in EXAMPLES.values() if name not in examples]
+    description = ("CRISPLD2 rose in all donors. GLI1 fell in three and rose slightly in N61311."
+                   if not missing and offset == 0.5 else
+                   "Treated/control ratios for retained examples by donor.")
     parts = [
         '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="600" '
         'viewBox="0 0 1080 600" role="img" aria-labelledby="title desc">',
         '<title id="title">Dexamethasone response by donor</title>',
-        '<desc id="desc">CRISPLD2 rose in all donors. GLI1 fell in three and '
-        'rose slightly in N61311.</desc>',
+        f'<desc id="desc">{description}</desc>',
         '<rect width="1080" height="600" fill="#f9fbfb"/>',
         '<g font-family="Arial, Helvetica, sans-serif">',
     ]
@@ -36,17 +41,28 @@ def example_figure(a: Analysis):
         return round(590 + 112 * effect, 2)
 
     text(36, 41, "AIRWAY PAIRS     /     GSE52778", 16, teal, 700)
-    text(36, 85, "An average can hide disagreement", 34, ink, 700)
-    text(36, 119, "Expression after dexamethasone relative to untreated cells", 20, muted)
+    title = "An average can hide disagreement" if not missing else "Donor-level expression ratios"
+    text(36, 85, title, 34, ink, 700)
+    subtitle = ("Filtered out: " + ", ".join(missing) if missing else
+                "Expression after dexamethasone relative to untreated cells")
+    text(36, 119, subtitle, 20, muted)
     for x, name, color in [(795, "GLI1", rust), (898, "CRISPLD2", teal)]:
+        if name not in examples:
+            continue
         marker(x, 80, name)
         text(x + 18, 87, name, 20, color, 700)
-    parts.append('<rect x="478" y="182" width="224" height="322" fill="#e9eff1"/>')
+    # Keep the ratio axis fixed for comparisons. Clip out-of-range guides.
+    half_width = min(411, round(112 * threshold, 2))
+    parts.append(f'<rect x="{590-half_width:g}" y="182" width="{2*half_width:g}" '
+                 'height="322" fill="#e9eff1"/>')
     for power, label in enumerate(["0.125×", "0.25×", "0.5×", "1×", "2×", "4×", "8×"], -3):
         x = position(power)
         text(x, 168, label, 18, muted, 700, "middle")
-        line(x, 182, x, 504, muted if abs(power) <= 1 else "#d5e0e4",
-             "5 5" if abs(power) == 1 else "none")
+        line(x, 182, x, 504, muted if power == 0 or abs(power) == threshold else "#d5e0e4",
+             "5 5" if abs(power) == threshold else "none")
+    if threshold not in (1, 2, 3) and threshold * 112 <= 411:
+        for x in (position(-threshold), position(threshold)):
+            line(x, 182, x, 504, muted, "5 5")
     for i, donor in enumerate(a.donors + ["Geo. mean"]):
         y = 215 + 60 * i + (18 if i == 4 else 0)
         text(36, y + 6, donor, 20, ink, 700 if i == 4 else 400)
@@ -61,6 +77,10 @@ def example_figure(a: Analysis):
             left = effect < 0
             text(x - 16 if left else x + 16, y + 6, f"{2**effect:.2f}×",
                  18, rust if name == "GLI1" else teal, 700, "end" if left else "start")
-    text(36, 549, "The shaded band spans 0.5× to 2×. Dashed lines mark the twofold cutoffs.", 18, muted)
-    text(36, 577, "Ratios use normalized counts plus 0.5. Equal horizontal steps represent a doubling.", 17, muted)
+    caption = ("The shaded band spans 0.5× to 2×. Dashed lines mark the twofold cutoffs."
+               if threshold == 1 else
+               f"Shading marks the region below the absolute log2 cutoff of {threshold:g}.")
+    text(36, 549, caption, 18, muted)
+    text(36, 577, f"Ratios use normalized counts plus {offset:g}. "
+         "Equal horizontal steps represent a doubling.", 17, muted)
     return "\n".join(parts + ["</g>", "</svg>", ""])

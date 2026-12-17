@@ -23,6 +23,10 @@ class Response:
         """Each three-donor mean must retain the original sign and cutoff."""
         return all(self.direction * d >= threshold for d in self.omitted)
 
+    def passes_both(self, threshold):
+        """Apply the average cutoff, direction agreement and omission test."""
+        return abs(self.mean) >= threshold and self.concordant and self.survives(threshold)
+
     def every_donor(self, threshold=1.0):
         """Stricter than the omission check, each donor meets the cutoff."""
         return all(self.direction * d >= threshold for d in self.effects)
@@ -59,7 +63,7 @@ def screen(rows, threshold=1.0):
             "large": len(large),
             "agree": sum(r.concordant for r in large),
             "omit": sum(r.survives(threshold) for r in large),
-            "both": sum(r.concordant and r.survives(threshold) for r in large),
+            "both": sum(r.passes_both(threshold) for r in large),
             "every": sum(r.every_donor(threshold) for r in large),
         }
     result["total"] = {k: result["up"][k] + result["down"][k] for k in result["up"]}
