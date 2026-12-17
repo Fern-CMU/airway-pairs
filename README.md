@@ -44,6 +44,67 @@ reference totals and a byte-for-byte comparison with the three files in
 runs the same checks on Python 3.11 and 3.13. R is only used to reconstruct
 the original input tables if desired. See the [export instructions](data/README.md).
 
+## Run the incremental workflow
+
+From the project root, `make -j2 workflow` runs both profiles with GNU Make and
+Python's standard library. The [Snakefile](Snakefile) describes the same file
+dependencies for Snakemake. Both runners write to `build/workflow/`. Use one
+runner per checkout at a time.
+
+```mermaid
+flowchart TD
+    A["Validate counts and normalize once"] --> D["Default · floor 10"]
+    A --> S["Strict · floor 20"]
+    D --> F["Default figure"]
+    S --> G["Strict figure"]
+    D --> C["Compare selected gene IDs"]
+    S --> C
+```
+
+| Stage | Files produced under `build/workflow/` | When it runs |
+|---|---|---|
+| Prepare | `normalized.json.gz` | Input counts, sample labels, checksums or preparation code change |
+| Screen | Each profile's `effects.tsv`, `samples.tsv`, `summary.json`, `config.json` and `plot.json` | The shared matrix, relevant profile or screen code changes |
+| Plot | Each profile's `donors.svg` | Its plot values, settings or rendering code change |
+| Compare | `comparison.tsv` | Either profile's effect table, saved settings or comparison code changes |
+
+The matrix preserves unrounded values for all 63,677 genes. The small
+`plot.json` files keep full-precision values for the illustrated genes only.
+Deleting one figure lets the runner redraw it without reading the matrix.
+A profile comparison requires that only `min_count` differs and that the
+strict floor is higher. For unrelated settings use the single-run CLI below.
+
+### Optional Snakemake runner
+
+The following commands use an isolated, project-local Python 3.12 environment.
+The first installation needs package access. Skip creation if using an existing
+project venv and substitute its interpreter path. No shell activation is needed.
+
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements-workflow.txt
+.venv/bin/python -m snakemake --cores 2 --dry-run
+.venv/bin/python -m snakemake --cores 2
+```
+
+For the integration check use the command for your runner. Each test works
+on a fresh temporary copy and leaves your own profiles and input data intact.
+
+```sh
+python3 scripts/check_workflow.py --runner make
+.venv/bin/python scripts/check_workflow.py --runner snakemake
+```
+
+The checks compare 11 output files to the direct Python runs, repeat without
+changes, raise the strict floor to 25, restore a missing figure, and verify
+that a modified sample sheet fails its checksum. At 25, 582 of 818 large
+responses pass both checks. The original profile remains at 716 of 1,049.
+
+Local verification covered GNU Make 3.81 with Python 3.12 and a syntax check
+using the Snakemake 9.27.2 parser. The full Snakemake integration check is
+configured in [CI](.github/workflows/reproduce.yml) and awaits execution.
+The runner version is pinned. Its transitive dependencies are not locked.
+
 ## Change one setting and compare gene IDs
 
 Run `make compare` to analyze [the default profile](config/config.json) and

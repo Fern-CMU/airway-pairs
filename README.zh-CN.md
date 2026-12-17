@@ -24,6 +24,55 @@ python3 -m unittest discover -s tests -v
 python3 -m airway --out build
 ```
 
+## 增量工作流
+
+在项目根目录执行 `make -j2 workflow`，用 GNU Make 和 Python 标准库完成两套分析。
+[Snakefile](Snakefile) 定义了相同的文件依赖。两个调度器都使用 `build/workflow/`，请勿在同一份目录中同时运行。
+
+```mermaid
+flowchart TD
+    A["校验输入并统一归一化"] --> D["默认筛选 · 门槛 10"]
+    A --> S["严格筛选 · 门槛 20"]
+    D --> F["默认配置图"]
+    S --> G["严格配置图"]
+    D --> C["按基因编号比较"]
+    S --> C
+```
+
+| 阶段 | 文件位置（相对于 build/workflow/） | 触发重算的主要条件 |
+|---|---|---|
+| 数据准备 | `normalized.json.gz` | 原始计数、样本表、校验文件或预处理代码变化 |
+| 按配置筛选 | `default/` 和 `strict/` 中的计数表、结果表、汇总、配置与绘图数据 | 归一化矩阵、对应配置或筛选代码变化 |
+| 绘图 | 各目录中的 `donors.svg` | 对应绘图数据、配置或绘图代码变化 |
+| 比较 | `comparison.tsv` | 任一结果表、保存的配置或比较代码变化 |
+
+共享矩阵保留 63,677 个基因的未舍入数值。各目录中的 `plot.json` 只保存示例基因的绘图数据，缺图时无需重新读取整个矩阵。
+比较两套配置时仅允许提高严格配置的 `min_count`。其他参数组合可通过下文的单次分析命令分别运行。
+
+### 可选的 Snakemake 运行方式
+
+以下命令使用项目独立的 Python 3.12 虚拟环境，首次安装依赖需要联网。若已有项目专用虚拟环境，可跳过创建步骤并替换解释器路径，无需激活环境。
+
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements-workflow.txt
+.venv/bin/python -m snakemake --cores 2 --dry-run
+.venv/bin/python -m snakemake --cores 2
+```
+
+按选用的调度器运行相应的集成测试。测试在临时副本中运行，不改动原配置与数据。
+
+```sh
+python3 scripts/check_workflow.py --runner make
+.venv/bin/python scripts/check_workflow.py --runner snakemake
+```
+
+集成测试逐字节核对 11 个输出文件，检查无变化时跳过重算、只改严格配置时的重算范围、单独补图和样本表校验失败。
+在副本中把严格门槛调至 25 后，818 个平均变化达标的基因中有 582 个通过两项检查，默认结果仍为 716 / 1,049。
+
+本地已用 GNU Make 3.81 和 Python 3.12 完成上述测试，并使用 Snakemake 9.27.2 官方解析器检查语法。
+Snakemake 完整调度测试已写入[持续集成配置](.github/workflows/reproduce.yml)，尚未执行。当前固定了调度器版本，尚未锁定所有间接依赖。
+
 ## 一次只改一个参数
 
 在仓库根目录执行 `make compare`，分别运行[默认配置](config/config.json)与[严格配置](config/strict.json)。
