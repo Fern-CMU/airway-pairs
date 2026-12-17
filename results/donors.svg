@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="600" viewBox="0 0 1080 600" role="img" aria-labelledby="title desc">
+<title id="title">Dexamethasone response by donor</title>
+<desc id="desc">CRISPLD2 rose in all donors. GLI1 fell in three and rose slightly in N61311.</desc>
+<rect width="1080" height="600" fill="#f9fbfb"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="36" y="41" font-size="16" fill="#006b65" font-weight="700" text-anchor="start">AIRWAY PAIRS     /     GSE52778</text>
+<text x="36" y="85" font-size="34" fill="#162f40" font-weight="700" text-anchor="start">An average can hide disagreement</text>
+<text x="36" y="119" font-size="20" fill="#4a6171" font-weight="400" text-anchor="start">Expression after dexamethasone relative to untreated cells</text>
+<path d="M795,70l10,10 -10,10 -10,-10Z" fill="#ae441e"/>
+<text x="813" y="87" font-size="20" fill="#ae441e" font-weight="700" text-anchor="start">GLI1</text>
+<circle cx="898" cy="80" r="8" fill="#006b65"/>
+<text x="916" y="87" font-size="20" fill="#006b65" font-weight="700" text-anchor="start">CRISPLD2</text>
+<rect x="478" y="182" width="224" height="322" fill="#e9eff1"/>
+<text x="254" y="168" font-size="18" fill="#4a6171" font-weight="700" text-anchor="middle">0.125×</text>
+<path d="M254,182 L254,504" stroke="#d5e0e4" stroke-dasharray="none"/>
+<text x="366" y="168" font-size="18" fill="#4a6171" font-weight="700" text-anchor="middle">0.25×</text>
+<path d="M366,182 L366,504" stroke="#d5e0e4" stroke-dasharray="none"/>
+<text x="478" y="168" font-size="18" fill="#4a6171" font-weight="700" text-anchor="middle">0.5×</text>
+<path d="M478,182 L478,504" stroke="#4a6171" stroke-dasharray="5 5"/>
+<text x="590" y="168" font-size="18" fill="#4a6171" font-weight="700" text-anchor="middle">1×</text>
+<path d="M590,182 L590,504" stroke="#4a6171" stroke-dasharray="none"/>
+<text x="702" y="168" font-size="18" fill="#4a6171" font-weight="700" text-anchor="middle">2×</text>
+<path d="M702,182 L702,504" stroke="#4a6171" stroke-dasharray="5 5"/>
+<text x="814" y="168" font-size="18" fill="#4a6171" font-weight="700" text-anchor="middle">4×</text>
+<path d="M814,182 L814,504" stroke="#d5e0e4" stroke-dasharray="none"/>
+<text x="926" y="168" font-size="18" fill="#4a6171" font-weight="700" text-anchor="middle">8×</text>
+<path d="M926,182 L926,504" stroke="#d5e0e4" stroke-dasharray="none"/>
+<text x="36" y="221" font-size="20" fill="#162f40" font-weight="400" text-anchor="start">N052611</text>
+<path d="M179,215 L1044,215" stroke="#d5e0e4" stroke-dasharray="none"/>
+<circle cx="888.65" cy="215" r="8" fill="#006b65"/>
+<text x="904.65" y="221" font-size="18" fill="#006b65" font-weight="700" text-anchor="start">6.35×</text>
+<path d="M255.82,205l10,10 -10,10 -10,-10Z" fill="#ae441e"/>
+<text x="239.82" y="221" font-size="18" fill="#ae441e" font-weight="700" text-anchor="end">0.13×</text>
+<text x="36" y="281" font-size="20" fill="#162f40" font-weight="400" text-anchor="start">N061011</text>
+<path d="M179,275 L1044,275" stroke="#d5e0e4" stroke-dasharray="none"/>
+<circle cx="918.2" cy="275" r="8" fill="#006b65"/>
+<text x="934.2" y="281" font-size="18" fill="#006b65" font-weight="700" text-anchor="start">7.62×</text>
+<path d="M389.41,265l10,10 -10,10 -10,-10Z" fill="#ae441e"/>
+<text x="373.41" y="281" font-size="18" fill="#ae441e" font-weight="700" text-anchor="end">0.29×</text>
+<text x="36" y="341" font-size="20" fill="#162f40" font-weight="400" text-anchor="start">N080611</text>
+<path d="M179,335 L1044,335" stroke="#d5e0e4" stroke-dasharray="none"/>
+<circle cx="795.6" cy="335" r="8" fill="#006b65"/>
+<text x="811.6" y="341" font-size="18" fill="#006b65" font-weight="700" text-anchor="start">3.57×</text>
+<path d="M387.84,325l10,10 -10,10 -10,-10Z" fill="#ae441e"/>
+<text x="371.84" y="341" font-size="18" fill="#ae441e" font-weight="700" text-anchor="end">0.29×</text>
+<text x="36" y="401" font-size="20" fill="#162f40" font-weight="400" text-anchor="start">N61311</text>
+<path d="M179,395 L1044,395" stroke="#d5e0e4" stroke-dasharray="none"/>
+<circle cx="934.58" cy="395" r="8" fill="#006b65"/>
+<text x="950.58" y="401" font-size="18" fill="#006b65" font-weight="700" text-anchor="start">8.44×</text>
+<path d="M617.31,385l10,10 -10,10 -10,-10Z" fill="#ae441e"/>
+<text x="601.31" y="401" font-size="18" fill="#ae441e" font-weight="700" text-anchor="end">1.18×</text>
+<text x="36" y="479" font-size="20" fill="#162f40" font-weight="700" text-anchor="start">Geo. mean</text>
+<path d="M36,430 L1044,430" stroke="#4a6171" stroke-dasharray="none"/>
+<circle cx="884.26" cy="473" r="8" fill="#006b65"/>
+<text x="900.26" y="479" font-size="18" fill="#006b65" font-weight="700" text-anchor="start">6.18×</text>
+<path d="M412.6,463l10,10 -10,10 -10,-10Z" fill="#ae441e"/>
+<text x="396.6" y="479" font-size="18" fill="#ae441e" font-weight="700" text-anchor="end">0.33×</text>
+<text x="36" y="549" font-size="18" fill="#4a6171" font-weight="400" text-anchor="start">The shaded band spans 0.5× to 2×. Dashed lines mark the twofold cutoffs.</text>
+<text x="36" y="577" font-size="17" fill="#4a6171" font-weight="400" text-anchor="start">Ratios use normalized counts plus 0.5. Equal horizontal steps represent a doubling.</text>
+</g>
+</svg>

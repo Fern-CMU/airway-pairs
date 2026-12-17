@@ -1,0 +1,62 @@
+{
+  "genes": 63677,
+  "reference": 18870,
+  "retained": 15994,
+  "screen": {
+    "up": {
+      "large": 532,
+      "agree": 507,
+      "omit": 379,
+      "both": 377,
+      "every": 220
+    },
+    "down": {
+      "large": 517,
+      "agree": 497,
+      "omit": 343,
+      "both": 339,
+      "every": 189
+    },
+    "total": {
+      "large": 1049,
+      "agree": 1004,
+      "omit": 722,
+      "both": 716,
+      "every": 409
+    }
+  },
+  "sensitivity": [
+    {
+      "minimum": 10,
+      "pseudocount": 0.5,
+      "retained": 15994,
+      "large": 1049,
+      "both": 716,
+      "shared": 716
+    },
+    {
+      "minimum": 5,
+      "pseudocount": 0.5,
+      "retained": 17746,
+      "large": 1363,
+      "both": 875,
+      "shared": 716
+    },
+    {
+      "minimum": 20,
+      "pseudocount": 0.5,
+      "retained": 14485,
+      "large": 864,
+      "both": 612,
+      "shared": 612
+    },
+    {
+      "minimum": 10,
+      "pseudocount": 1.0,
+      "retained": 15994,
+      "large": 1018,
+      "both": 708,
+      "shared": 708
+    }
+  ]
+}

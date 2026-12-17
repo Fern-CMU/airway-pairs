@@ -3,6 +3,7 @@ import argparse
 from pathlib import Path
 
 from .analysis import analyze
+from .figure import example_figure
 from .tables import write_tables
 
 
@@ -15,6 +16,7 @@ def main():
         parser.error("Keep results separate from input data")
     result = analyze(data)
     write_tables(result, args.out)
+    (args.out / "donors.svg").write_text(example_figure(result), encoding="utf-8")
     counts = result.summary["screen"]["total"]
     print(f"{counts['both']:,} of {counts['large']:,} large responses pass both checks.")
     print(f"Results in {args.out}")
