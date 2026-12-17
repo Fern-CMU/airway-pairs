@@ -39,7 +39,7 @@ python3 -m airway --out build
 ```
 
 The tests check input integrity, pairing after shuffling, synthetic edge cases,
-reference totals and a byte-for-byte comparison with the three files in
+reference totals and a byte-for-byte comparison with the sample table, summary and figure in
 [results](results/). The optional [GitHub Actions workflow](.github/workflows/reproduce.yml)
 runs the same checks on Python 3.11 and 3.13. R is only used to reconstruct
 the original input tables if desired. See the [export instructions](data/README.md).
@@ -74,36 +74,59 @@ Deleting one figure lets the runner redraw it without reading the matrix.
 A profile comparison requires that only `min_count` differs and that the
 strict floor is higher. For unrelated settings use the single-run CLI below.
 
-### Optional Snakemake runner
+### Reproduce with Snakemake
 
-The following commands use an isolated, project-local Python 3.12 environment.
-The first installation needs package access. Skip creation if using an existing
-project venv and substitute its interpreter path. No shell activation is needed.
+If Snakemake 9.27.2 is already installed in your Python environment, run
+`make reproduce PYTHON=python` in the repository root. This schedules both
+profiles and checks the 11 final files against [reference hashes](results/workflow.sha256).
+The command does not install packages. Use the supplied profiles for this check.
+
+For an independent replay, start from a fresh clone and create a dedicated
+Python 3.12 environment. The first installation needs package access.
 
 ```sh
 python3.12 -m venv .venv
-.venv/bin/python -m pip install -r requirements-workflow.txt
-.venv/bin/python -m snakemake --cores 2 --dry-run
-.venv/bin/python -m snakemake --cores 2
+.venv/bin/python -m pip install --require-hashes -r requirements-workflow-py312.lock
+.venv/bin/python -m pip check
+make reproduce PYTHON=.venv/bin/python
 ```
 
-For the integration check use the command for your runner. Each test works
-on a fresh temporary copy and leaves your own profiles and input data intact.
+Without Make, use `python -m snakemake --cores 2` followed by
+`python scripts/verify_outputs.py` with the same interpreter.
+For custom profiles run the scheduler alone. Different settings can change
+the outputs and will invalidate the reference hashes.
+
+The [lock file](requirements-workflow-py312.lock) pins Python runtime dependencies
+and package hashes. The Python interpreter, OS and temporary build tools remain
+outside the lock. To deliberately refresh it, use
+`uv pip compile requirements-workflow.txt --python-version 3.12 --universal --generate-hashes --no-header --no-annotate --upgrade -o requirements-workflow-py312.lock`
+and repeat the integration checks.
+
+### Verification
+
+Both checks below run in temporary copies, leaving the input files untouched.
+The integration suite uses GNU Make to run the direct Python reference analyses.
 
 ```sh
-python3 scripts/check_workflow.py --runner make
-.venv/bin/python scripts/check_workflow.py --runner snakemake
+python scripts/check_workflow.py --runner make
+python scripts/check_workflow.py --runner snakemake
 ```
 
-The checks compare 11 output files to the direct Python runs, repeat without
-changes, raise the strict floor to 25, restore a missing figure, and verify
-that a modified sample sheet fails its checksum. At 25, 582 of 818 large
-responses pass both checks. The original profile remains at 716 of 1,049.
+| Check | Observed result |
+|---|---|
+| Fresh Linux x86-64 environment | Python 3.12.16, Snakemake 9.27.2, GNU Make 4.4.1. All 25 tests passed. |
+| Full run | All seven scheduled jobs completed. The 11 final files matched the archived macOS Make outputs byte for byte. |
+| Repeat with no changes | All output timestamps stayed unchanged. |
+| Raise the strict count floor from 20 to 25 | The strict result changed from 612 to 582 hits. The default stayed at 716 and the shared matrix was reused. |
+| Remove one SVG | Only that figure was restored. |
+| Edit the input sample sheet | The checksum check stopped the run. |
 
-Local verification covered GNU Make 3.81 with Python 3.12 and a syntax check
-using the Snakemake 9.27.2 parser. The full Snakemake integration check is
-configured in [CI](.github/workflows/reproduce.yml) and awaits execution.
-The runner version is pinned. Its transitive dependencies are not locked.
+The manifest covers five files per profile and the comparison table. The two
+full-precision plot inputs and compressed matrix are intermediate files. Between
+macOS and Linux, the largest difference in the default plot inputs was below
+5 × 10⁻¹⁶ and the decompressed matrices were identical. Apple Silicon package
+resolution was checked separately by dry run. The full Snakemake test ran on
+Linux. [Hosted CI](.github/workflows/reproduce.yml) has not been run.
 
 ## Change one setting and compare gene IDs
 

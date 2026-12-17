@@ -49,29 +49,47 @@ flowchart TD
 共享矩阵保留 63,677 个基因的未舍入数值。各目录中的 `plot.json` 只保存示例基因的绘图数据，缺图时无需重新读取整个矩阵。
 比较两套配置时仅允许提高严格配置的 `min_count`。其他参数组合可通过下文的单次分析命令分别运行。
 
-### 可选的 Snakemake 运行方式
+### 使用 Snakemake 复现
 
-以下命令使用项目独立的 Python 3.12 虚拟环境，首次安装依赖需要联网。若已有项目专用虚拟环境，可跳过创建步骤并替换解释器路径，无需激活环境。
+如果当前 Python 环境中已有 Snakemake 9.27.2，在仓库根目录运行 `make reproduce PYTHON=python`。
+此命令会运行两套配置，并根据[参考校验值](results/workflow.sha256)逐项核对 11 个最终文件，不会安装软件包。
+
+如需独立复现，请从全新克隆的仓库开始，在 Python 3.12 虚拟环境中安装已锁定的依赖。首次安装需要联网。
 
 ```sh
 python3.12 -m venv .venv
-.venv/bin/python -m pip install -r requirements-workflow.txt
-.venv/bin/python -m snakemake --cores 2 --dry-run
-.venv/bin/python -m snakemake --cores 2
+.venv/bin/python -m pip install --require-hashes -r requirements-workflow-py312.lock
+.venv/bin/python -m pip check
+make reproduce PYTHON=.venv/bin/python
 ```
 
-按选用的调度器运行相应的集成测试。测试在临时副本中运行，不改动原配置与数据。
+如果没有 Make，可用同一个解释器依次运行 `python -m snakemake --cores 2` 和
+`python scripts/verify_outputs.py`。参考哈希只适用于原始两套配置。自行调整参数时，只需运行前一条命令。
+
+[依赖锁文件](requirements-workflow-py312.lock)固定了运行时 Python 包的版本和哈希。
+Python 解释器、操作系统及临时编译工具由运行环境提供。更新依赖时，可参照英文说明重新生成锁文件并复测。
+
+### 验证记录
+
+以下测试在临时副本中运行，原始配置和数据保持不变。集成测试通过 GNU Make 调用 Python 生成对照结果。
 
 ```sh
-python3 scripts/check_workflow.py --runner make
-.venv/bin/python scripts/check_workflow.py --runner snakemake
+python scripts/check_workflow.py --runner make
+python scripts/check_workflow.py --runner snakemake
 ```
 
-集成测试逐字节核对 11 个输出文件，检查无变化时跳过重算、只改严格配置时的重算范围、单独补图和样本表校验失败。
-在副本中把严格门槛调至 25 后，818 个平均变化达标的基因中有 582 个通过两项检查，默认结果仍为 716 / 1,049。
+| 检查 | 实测结果 |
+|---|---|
+| 全新 Linux x86-64 环境 | Python 3.12.16、Snakemake 9.27.2、GNU Make 4.4.1，25 项测试全部通过 |
+| 完整运行 | 7 个调度任务完成，11 个最终文件与 macOS 上 Make 生成的存档逐字节一致 |
+| 不改参数重复运行 | 所有输出文件的修改时间均未改变 |
+| 仅将严格门槛从 20 提高到 25 | 严格筛选从 612 个变为 582 个，默认结果仍为 716 个，共享矩阵未重算 |
+| 删除一张 SVG 图 | 仅重建该图 |
+| 修改输入样本表 | 校验失败，工作流中止 |
 
-本地已用 GNU Make 3.81 和 Python 3.12 完成上述测试，并使用 Snakemake 9.27.2 官方解析器检查语法。
-Snakemake 完整调度测试已写入[持续集成配置](.github/workflows/reproduce.yml)，尚未执行。当前固定了调度器版本，尚未锁定所有间接依赖。
+校验清单覆盖每套配置的 5 个文件及一张对照表。两份全精度绘图数据和压缩矩阵属于中间文件。
+macOS 与 Linux 的默认绘图输入最大差异小于 5 × 10⁻¹⁶，矩阵解压后完全一致。
+Apple Silicon 进行了依赖解析预演，完整 Snakemake 运行在 Linux 上验证。[云端 CI](.github/workflows/reproduce.yml) 尚未执行。
 
 ## 一次只改一个参数
 
