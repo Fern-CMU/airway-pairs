@@ -1,0 +1,5 @@
+{
+  "pca": {"top_variable": 500},
+  "model": {"alpha": 0.05, "min_abs_log2fc": 1.0},
+  "gsea": {"min_size": 15, "max_size": 500, "permutations": 2000, "seed": 42, "fdr": 0.05}
+}
